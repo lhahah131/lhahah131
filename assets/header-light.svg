@@ -1,36 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 164" width="840" height="164" role="img" aria-labelledby="title desc">
   <title id="title">Adi Suryadi — Full-Stack, Backend Developer and DevSecOps</title>
-  <desc id="desc">Animated terminal output summarizing role, stack, and current work.</desc>
+  <desc id="desc">Looping animated terminal output summarizing role, stack, and current work.</desc>
 
   <defs>
     <style>
       .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace; }
-      .type-cmd { animation: typeCmd 0.9s steps(16, end) 0.2s both; }
-      .type-role { animation: typeRole 0.9s steps(40, end) 1.2s both; }
-      .type-stack { animation: typeStack 1.1s steps(73, end) 2.2s both; }
-      .type-active { animation: typeActive 1.0s steps(63, end) 3.4s both; }
-      .show-prompt { animation: fadeIn 0.1s linear 4.5s both; }
+      .type-cmd { animation: loopCmd 10s steps(16, end) infinite; }
+      .type-role { animation: loopRole 10s steps(40, end) infinite; }
+      .type-stack { animation: loopStack 10s steps(73, end) infinite; }
+      .type-active { animation: loopActive 10s steps(63, end) infinite; }
+      .show-prompt { animation: loopPrompt 10s linear infinite; }
       .cursor { animation: blink 1.1s step-end infinite; }
 
-      @keyframes typeCmd {
-        from { width: 0; }
-        to { width: 145px; }
+      @keyframes loopCmd {
+        0%, 2% { width: 0; }
+        12%, 94% { width: 145px; }
+        96%, 100% { width: 0; }
       }
-      @keyframes typeRole {
-        from { width: 0; }
-        to { width: 360px; }
+      @keyframes loopRole {
+        0%, 13% { width: 0; }
+        23%, 94% { width: 360px; }
+        96%, 100% { width: 0; }
       }
-      @keyframes typeStack {
-        from { width: 0; }
-        to { width: 640px; }
+      @keyframes loopStack {
+        0%, 24% { width: 0; }
+        36%, 94% { width: 640px; }
+        96%, 100% { width: 0; }
       }
-      @keyframes typeActive {
-        from { width: 0; }
-        to { width: 560px; }
+      @keyframes loopActive {
+        0%, 37% { width: 0; }
+        48%, 94% { width: 560px; }
+        96%, 100% { width: 0; }
       }
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
+      @keyframes loopPrompt {
+        0%, 48% { opacity: 0; }
+        50%, 94% { opacity: 1; }
+        96%, 100% { opacity: 0; }
       }
       @keyframes blink {
         0%, 100% { opacity: 1; }
