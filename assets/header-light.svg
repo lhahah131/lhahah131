@@ -6,6 +6,15 @@
     <style>
       .sans { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif; }
       .mono { font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace; }
+      .flow { stroke-dasharray: 4 4; animation: telemetryFlow 1.6s linear infinite; }
+      .pulse { animation: tapPulse 2.4s ease-in-out infinite; }
+      @keyframes telemetryFlow {
+        to { stroke-dashoffset: -16; }
+      }
+      @keyframes tapPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
     </style>
   </defs>
 
@@ -40,8 +49,8 @@
   <polygon points="744.5,116 748,122 751.5,116" fill="#8c959f" />
 
   <!-- Passive telemetry tap -> NIDS / Monitor -->
-  <circle cx="670" cy="53" r="3" fill="#2563eb" />
-  <polyline points="670,56 670,96 594,96 594,116" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="3 3" />
+  <circle class="pulse" cx="670" cy="53" r="3" fill="#2563eb" />
+  <polyline class="flow" points="670,56 670,96 594,96 594,116" fill="none" stroke="#2563eb" stroke-width="1.2" />
   <polygon points="590.5,116 594,122 597.5,116" fill="#2563eb" />
   <text x="632" y="88" class="mono" font-size="9.5" text-anchor="middle" fill="#57606a">telemetry</text>
 
