@@ -1,0 +1,93 @@
+name: Update Profile README
+
+on:
+  schedule:
+    # Berjalan otomatis setiap hari pukul 00:00 UTC (07:00 WIB)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    # Memungkinkan eksekusi manual dari tab Actions di GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    name: Update README with Latest GitHub Activity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch recent activity and update README
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const owner = context.repo.owner;
+
+            const { data: events } = await github.rest.activity.listPublicEventsForUser({
+              username: owner,
+              per_page: 30,
+            });
+
+            const lines = [];
+            for (const event of events) {
+              if (lines.length >= 5) break;
+              const repo = event.repo.name;
+              const repoUrl = `https://github.com/${repo}`;
+              const date = event.created_at.slice(0, 10);
+
+              if (event.type === 'PushEvent') {
+                const count = event.payload.commits ? event.payload.commits.length : 1;
+                lines.push(`- 🚀 Push ${count} commit ke [${repo}](${repoUrl}) (${date})`);
+              } else if (event.type === 'PullRequestEvent') {
+                const action = event.payload.action;
+                lines.push(`- 🔀 ${action} pull request di [${repo}](${repoUrl}) (${date})`);
+              } else if (event.type === 'IssuesEvent') {
+                const action = event.payload.action;
+                lines.push(`- 🐛 ${action} issue di [${repo}](${repoUrl}) (${date})`);
+              } else if (event.type === 'CreateEvent' && event.payload.ref_type === 'repository') {
+                lines.push(`- ✨ Membuat repositori baru [${repo}](${repoUrl}) (${date})`);
+              } else if (event.type === 'WatchEvent') {
+                lines.push(`- ⭐ Memberi star pada [${repo}](${repoUrl}) (${date})`);
+              }
+            }
+
+            const now = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+            const contentBlock = lines.length > 0
+              ? `${lines.join('\n')}\n\n<sub>Terakhir diperbarui: ${now}</sub>`
+              : `- Belum ada aktivitas publik terbaru.\n\n<sub>Terakhir diperbarui: ${now}</sub>`;
+
+            const readmePath = 'README.md';
+            const readme = fs.readFileSync(readmePath, 'utf8');
+            const pattern = /<!-- ACTIVITY:START -->[\s\S]*?<!-- ACTIVITY:END -->/;
+
+            if (!pattern.test(readme)) {
+              core.setFailed('Marker <!-- ACTIVITY:START --> dan <!-- ACTIVITY:END --> tidak ditemukan di README.md');
+              return;
+            }
+
+            const updated = readme.replace(
+              pattern,
+              `<!-- ACTIVITY:START -->\n${contentBlock}\n<!-- ACTIVITY:END -->`
+            );
+
+            if (updated !== readme) {
+              fs.writeFileSync(readmePath, updated, 'utf8');
+              core.info('README.md berhasil diperbarui.');
+            } else {
+              core.info('Tidak ada perubahan pada README.md.');
+            }
+
+      - name: Commit and push changes
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add README.md
+          if git diff --staged --quiet; then
+            echo "Tidak ada perubahan untuk di-commit."
+          else
+            git commit -m "chore: update profile README activity"
+            git push
+          fi
